@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Heart Match</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lobster&family=Nunito:wght@400;600;700;800&display=swap');
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --bg: #e3f2fd;
+  --bg2: #f0f8ff;
+  --accent: #1565c0;
+  --accent2: #1976d2;
+  --light: #bbdefb;
+  --mid: #64b5f6;
+  --text: #0d47a1;
+  --white: #f5fbff;
+  --heart: #e53935;
+  --heart2: #c62828;
+  --btn: #1e88e5;
+}
+
+body {
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  font-family: 'Nunito', sans-serif;
+}
+
+.app {
+  width: 100%;
+  max-width: 390px;
+  height: 100vh;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #e8f4fd 0%, #ddeeff 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* cloud decorations */
+.cloud {
+  position: absolute;
+  background: rgba(255,255,255,0.5);
+  border-radius: 50px;
+  pointer-events: none;
+}
+.cloud::before, .cloud::after {
+  content:''; position:absolute; background:rgba(255,255,255,0.5); border-radius:50%;
+}
+.c1 { width:80px;height:28px;top:20px;left:-20px; }
+.c1::before{width:40px;height:40px;top:-18px;left:12px;}
+.c1::after{width:30px;height:30px;top:-12px;left:34px;}
+.c2 { width:60px;height:22px;top:60px;right:-10px;opacity:0.6; }
+.c2::before{width:30px;height:30px;top:-14px;left:10px;}
+.c2::after{width:24px;height:24px;top:-10px;left:28px;}
+
+.header {
+  width: 100%;
+  padding: 0 20px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.logo {
+  font-family: 'Lobster', cursive;
+  font-size: 44px;
+  line-height: 1;
+}
+.logo .h1 { color: #e53935; }
+.logo .h2 { color: var(--accent2); }
+.logo-hearts {
+  display: inline-flex;
+  gap: 6px;
+  font-size: 18px;
+  margin: 0 6px;
+}
+.logo-hearts span:nth-child(1){ color:#e53935; animation: hb1 1.2s ease-in-out infinite; }
+.logo-hearts span:nth-child(2){ color:#ef9a9a; animation: hb1 1.2s ease-in-out 0.2s infinite; }
+.logo-hearts span:nth-child(3){ color:#e53935; animation: hb1 1.2s ease-in-out 0.4s infinite; }
+@keyframes hb1{0%,100%{transform:scale(1);}50%{transform:scale(1.4);}}
+
+.subtitle {
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--accent);
+  font-weight: 700;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
+/* divider */
+.divider {
+  width: 80%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--mid), transparent);
+  margin: 12px auto 0;
+  border-radius: 2px;
+}
+
+/* FORM */
+#screen-form {
+  width:100%;
+  padding: 0 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index:1;
+}
+
+.input-card {
+  width: 100%;
+  background: var(--white);
+  border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(21,101,192,0.12);
+  padding: 18px 16px;
+  margin-bottom: 14px;
+}
+
+.input-card-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.input-card-row:last-child { margin-bottom: 0; }
+
+.input-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.icon-a { background: #fce4ec; }
+.icon-b { background: #e3f2fd; }
+
+.input-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.input-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.photo-upload-zone {
+  width: 80px;
+  height: 80px;
+  border: 2.5px dashed #90caf9;
+  border-radius: 14px;
+  background: #f0f8ff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+  transition: border-color 0.2s;
+  flex-shrink: 0;
+}
+.photo-upload-zone.has-photo { border-style: solid; border-color: var(--accent2); }
+.photo-upload-zone img { width:100%; height:100%; object-fit:cover; position:absolute; top:0; left:0; border-radius:12px; }
+.photo-upload-zone .uz-icon { font-size:26px; color:#90caf9; }
+.photo-upload-zone .uz-hint { font-size:9px; font-weight:800; color:#90caf9; margin-top:3px; letter-spacing:0.5px; }
+.photo-upload-zone input[type="file"] { display:none; }
+
+.connector {
+  text-align: center;
+  font-size: 26px;
+  color: var(--mid);
+  font-weight: 800;
+  margin: -4px 0;
+  letter-spacing: 4px;
+}
+
+.btn-test {
+  width: 100%;
+  height: 52px;
+  background: linear-gradient(135deg, #42a5f5, #1565c0);
+  border: none;
+  border-radius: 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  text-transform: uppercase;
+  box-shadow: 0 4px 18px rgba(21,101,192,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  -webkit-appearance: none;
+}
+.btn-test:active { transform:scale(0.97); }
+.btn-test span { font-size: 22px; }
+
+/* RESULT */
+#screen-result {
+  display:none;
+  width:100%;
+  flex-direction:column;
+  align-items:center;
+  justify-content: space-evenly;
+  height: 100vh;
+  padding: 0 22px;
+  position:relative;
+  z-index:1;
+}
+
+.result-header {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: 1px;
+  margin-bottom: 0;
+  text-align: center;
+}
+
+.heart-container {
+  width: 260px;
+  height: 240px;
+  position: relative;
+  margin: 0 auto;
+}
+
+.heart-svg-el {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 10px 28px rgba(229,57,53,0.45));
+}
+
+.heart-text-overlay {
+  position: absolute;
+  top: 0;left:0;right:0;bottom:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap: 2px;
+  pointer-events:none;
+}
+
+.ht-pair {
+  font-family: 'Nunito', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: rgba(255,255,255,0.88);
+  letter-spacing: 2px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  margin-top: 16px;
+}
+
+.ht-pct {
+  font-family: 'Lobster', cursive;
+  font-size: 58px;
+  color: #fff;
+  text-shadow: 0 3px 10px rgba(0,0,0,0.22);
+  line-height: 1;
+}
+
+.result-message {
+  margin-top: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+  padding: 0 10px;
+  min-height: 24px;
+}
+
+.btn-back {
+  margin-top: 0;
+  width:100%;
+  height:48px;
+  border: 2px solid var(--light);
+  border-radius: 12px;
+  background: var(--white);
+  font-family: 'Nunito', sans-serif;
+  font-size:15px;
+  font-weight:800;
+  color:var(--accent2);
+  cursor:pointer;
+  -webkit-appearance:none;
+}
+
+@keyframes heartpulse {
+  0%,100%{transform:scale(1);}
+  20%{transform:scale(1.1);}
+  40%{transform:scale(1);}
+  60%{transform:scale(1.07);}
+  80%{transform:scale(1);}
+}
+
+/* bg stars */
+.stars { position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;overflow:hidden;z-index:0; }
+.star { position:absolute;background:#fff;border-radius:50%;opacity:0;animation:twinkle ease-in-out infinite; }
+@keyframes twinkle{0%,100%{opacity:0;}50%{opacity:0.6;}}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="app">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+
+  <div class="header">
+    <div class="logo">
+      <span class="h1">Heart</span>
+      <div class="logo-hearts"><span>♥</span><span>♥</span><span>♥</span></div>
+      <span class="h2">Match</span>
+    </div>
+    <div class="subtitle" id="sub2">Upload two photos and discover<br>your love compatibility!</div>
+    <div class="divider"></div>
+  </div>
+
+  <!-- FORM -->
+  <div id="screen-form">
+    <div class="input-card">
+      <div class="input-card-row">
+        <div class="photo-upload-zone" id="zone2a" onclick="document.getElementById('f2a').click()">
+          <span class="uz-icon">📷</span>
+          <span class="uz-hint">1st photo</span>
+          <img id="prev2a" style="display:none">
+          <input type="file" id="f2a" accept="image/*" onchange="loadP2(1)">
+        </div>
+        <div class="input-group">
+          <div class="input-lbl">1st Photo</div>
+          <div style="font-size:12px;color:var(--mid);font-weight:700;">Tap the square<br>to upload a photo</div>
+        </div>
+      </div>
+      <div class="connector">· · ·</div>
+      <div class="input-card-row">
+        <div class="photo-upload-zone" id="zone2b" onclick="document.getElementById('f2b').click()">
+          <span class="uz-icon">📷</span>
+          <span class="uz-hint">2nd photo</span>
+          <img id="prev2b" style="display:none">
+          <input type="file" id="f2b" accept="image/*" onchange="loadP2(2)">
+        </div>
+        <div class="input-group">
+          <div class="input-lbl">2nd Photo</div>
+          <div style="font-size:12px;color:var(--mid);font-weight:700;">Tap the square<br>to upload a photo</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-test" onclick="doTest()">
+      <span>♥</span> CHECK MATCH <span>♥</span>
+    </button>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result">
+    <div class="result-photos2" style="display:flex;align-items:center;gap:12px;">
+      <div id="rp2a" style="width:60px;height:60px;border-radius:50%;background:var(--light);border:3px solid var(--accent2);display:flex;align-items:center;justify-content:center;font-size:24px;">👤</div>
+      <div style="font-size:26px;color:#e53935;animation:heartpulse 1s ease-in-out infinite;">♥</div>
+      <div id="rp2b" style="width:60px;height:60px;border-radius:50%;background:var(--light);border:3px solid var(--accent2);display:flex;align-items:center;justify-content:center;font-size:24px;">👤</div>
+    </div>
+    <div class="result-header" id="rh">✨ Love Compatibility ✨</div>
+    <div class="heart-container">
+      <svg class="heart-svg-el" id="hsv2" viewBox="0 0 200 185" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="diag2" patternUnits="userSpaceOnUse" width="12" height="12" patternTransform="rotate(40)">
+            <rect width="6" height="12" fill="#b71c1c"/>
+            <rect x="6" width="6" height="12" fill="#c62828"/>
+          </pattern>
+          <clipPath id="hc2">
+            <path d="M100 170 C100 170 10 110 10 55 C10 25 30 5 60 5 C78 5 92 15 100 28 C108 15 122 5 140 5 C170 5 190 25 190 55 C190 110 100 170 100 170Z"/>
+          </clipPath>
+          <radialGradient id="hg2" cx="50%" cy="40%" r="55%">
+            <stop offset="0%" stop-color="#ef5350"/>
+            <stop offset="100%" stop-color="#b71c1c"/>
+          </radialGradient>
+        </defs>
+        <!-- drop shadow -->
+        <path d="M100 170 C100 170 10 110 10 55 C10 25 30 5 60 5 C78 5 92 15 100 28 C108 15 122 5 140 5 C170 5 190 25 190 55 C190 110 100 170 100 170Z"
+          fill="#7f0000" opacity="0.35" transform="translate(3,6)"/>
+        <!-- stripe bg -->
+        <path d="M100 170 C100 170 10 110 10 55 C10 25 30 5 60 5 C78 5 92 15 100 28 C108 15 122 5 140 5 C170 5 190 25 190 55 C190 110 100 170 100 170Z"
+          fill="url(#diag2)"/>
+        <!-- fill overlay -->
+        <rect id="fo2" x="0" y="185" width="200" height="185" fill="url(#hg2)" clip-path="url(#hc2)"/>
+        <!-- outline -->
+        <path d="M100 170 C100 170 10 110 10 55 C10 25 30 5 60 5 C78 5 92 15 100 28 C108 15 122 5 140 5 C170 5 190 25 190 55 C190 110 100 170 100 170Z"
+          fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2.5"/>
+        <!-- shine -->
+        <ellipse cx="68" cy="44" rx="24" ry="15" fill="rgba(255,255,255,0.18)" transform="rotate(-25,68,44)"/>
+      </svg>
+      <div class="heart-text-overlay">
+        <div class="ht-pair" id="ht-pair2"></div>
+        <div class="ht-pct" id="ht-pct2">0%</div>
+      </div>
+    </div>
+    <div class="result-message" id="rmsg2"></div>
+    <button class="btn-back" onclick="reset2()">↩ Test Again</button>
+  </div>
+</div>
+
+<script>
+// stars
+const st=document.getElementById('stars');
+for(let i=0;i<20;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  const sz=1+Math.random()*3;
+  s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s;`;
+  st.appendChild(s);
+}
+
+let pd2={1:null,2:null};
+
+function loadP2(n){
+  const file=document.getElementById(n===1?'f2a':'f2b').files[0];
+  if(!file)return;
+  const r=new FileReader();
+  r.onload=function(e){
+    pd2[n]=e.target.result;
+    const prev=document.getElementById(n===1?'prev2a':'prev2b');
+    prev.src=e.target.result; prev.style.display='block';
+    const zone=document.getElementById(n===1?'zone2a':'zone2b');
+    zone.classList.add('has-photo');
+    zone.querySelector('.uz-icon').style.display='none';
+    zone.querySelector('.uz-hint').style.display='none';
+  };
+  r.readAsDataURL(file);
+}
+
+function calcSc2(a,b){
+  return ((a*17+b*13)%66)+34;
+}
+
+const msgs=[
+  [90,"💕 Incredible! A love made in heaven!"],
+  [75,"❤️ Strong connection! Real love potential!"],
+  [60,"💙 Promising! With care, this could flourish."],
+  [45,"🌷 Not bad! Chemistry is building slowly."],
+  [30,"🤞 It's a long shot, but love finds a way!"],
+  [0,"😅 Might be better as friends… just saying!"]
+];
+
+function doTest(){
+  if(!pd2[1]||!pd2[2]){alert('Upload both photos!');return;}
+  const sc=calcSc2(pd2[1].length,pd2[2].length);
+  document.getElementById('screen-form').style.display='none';
+  document.getElementById('sub2').style.display='none';
+  document.querySelector('.divider').style.display='none';
+  const res=document.getElementById('screen-result');
+  res.style.display='flex';
+  // show photos in result
+  document.getElementById('rp2a').outerHTML=`<img id="rp2a" src="${pd2[1]}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid var(--accent2);">`;
+  document.getElementById('rp2b').outerHTML=`<img id="rp2b" src="${pd2[2]}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid var(--accent2);">`;
+  document.getElementById('ht-pair2').textContent='♥ ♥ ♥';
+  document.getElementById('ht-pct2').textContent='0%';
+  document.getElementById('rmsg2').textContent='';
+  document.getElementById('fo2').setAttribute('y','185');
+  const h=document.getElementById('hsv2');
+  h.style.animation='heartpulse 0.9s ease-in-out infinite';
+  let cur=0;
+  const iv=setInterval(()=>{
+    cur++;
+    document.getElementById('ht-pct2').textContent=cur+'%';
+    document.getElementById('fo2').setAttribute('y',(185-(cur/100)*185).toFixed(1));
+    if(cur>=sc){
+      clearInterval(iv);
+      h.style.animation='';
+      let m=''; for(const[mn,msg] of msgs){if(sc>=mn){m=msg;break;}}
+      document.getElementById('rmsg2').textContent=m;
+    }
+  },30);
+}
+
+function reset2(){
+  pd2={1:null,2:null};
+  document.getElementById('screen-result').style.display='none';
+  document.getElementById('screen-form').style.display='flex';
+  document.getElementById('sub2').style.display='block';
+  document.querySelector('.divider').style.display='block';
+  for(const id of ['f2a','f2b']){document.getElementById(id).value='';}
+  for(const id of ['prev2a','prev2b']){const el=document.getElementById(id);el.style.display='none';el.src='';}
+  for(const id of ['zone2a','zone2b']){
+    const z=document.getElementById(id);
+    z.classList.remove('has-photo');
+    z.querySelector('.uz-icon').style.display='';
+    z.querySelector('.uz-hint').style.display='';
+  }
+}
+</script>
+</body>
+</html>
